@@ -66,7 +66,7 @@ internal partial class ExternalTablesConfigDialog : System.Windows.Forms.Form
 
             excelButton.Click += (sender, _) =>
                 GridHandlers(ExcelSources, ExcelDataGridView, (sender, ExcelNewButton, ExcelEditButton, ExcelDeleteButton),
-                    source => new TabularSourceDialog($"{((Button)sender).Text} {ExcelTabPage.Text}", source, Resources.ExcelFiles + string.Format(" (*{0})|*{0}", ".xlsx"), getFileData),
+                    source => new TabularSourceDialog($"{((Button)sender).Text} {ExcelTabPage.Text}", source, Resources.ExcelFiles + string.Format(" (*{0})|*{0}", ".xlsx"), getFileData, true),
                     dialog => ((TabularSourceDialog)dialog).GetSource<ExcelSource>());
         }
 
@@ -74,7 +74,7 @@ internal partial class ExternalTablesConfigDialog : System.Windows.Forms.Form
         {
             csvButton.Click += (sender, _) =>
                 GridHandlers(CsvSources, CsvDataGridView, (sender, CsvNewButton, CsvEditButton, CsvDeleteButton),
-                    source => new TabularSourceDialog($"{((Button)sender).Text} {CsvTabPage.Text}", source, Resources.CsvFiles + string.Format(" (*{0})|*{0}", ".csv"), (file, _) => (CsvTableSource.GetHeaders(file), [])),
+                    source => new TabularSourceDialog($"{((Button)sender).Text} {CsvTabPage.Text}", source, Resources.CsvFiles + string.Format(" (*{0})|*{0}", ".csv"), (file, _) => (CsvTableSource.GetHeaders(file), []), false),
                     dialog => ((TabularSourceDialog)dialog).GetSource<CsvSource>());
         }
 
