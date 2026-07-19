@@ -9,8 +9,7 @@
 extern alias eVolveProduct;
 global using eVolveProduct::eVolve.Core.Revit.General;
 global using eVolveProduct::eVolve.Core.Revit.Integration;
-global using IntegrationAPI = eVolveProduct::eVolve.Core.Revit.Integration.API;
-global using ProductInfoAPI = eVolveProduct::eVolve.Core.Revit.ProductInfo.API;
+global using eVolveProduct::eVolve.Core.Revit.ProductInfo;
 
 global using System;
 global using System.Collections.Generic;
