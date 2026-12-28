@@ -42,7 +42,7 @@ internal class Command : IExternalCommand
         }
     }
 
-    /// <summary> (Immutable) Identifier for <see cref="API.RegisterImplementingFeature"/>. </summary>
+    /// <summary> (Immutable) Identifier for <see cref="IntegrationAPI.RegisterImplementingFeature"/>. </summary>
     internal const string FeatureId = "2AF3CB23-40C1-DD71-1251-3D146744C67C";
 
     /// <inheritdoc/>
@@ -92,7 +92,12 @@ internal class Command : IExternalCommand
     private static Result ExportData(Document document, Settings settings)
     {
         // Extract all elements matching the condition of the profile.
-        var dataToExport = document.GetData(settings.ProfileName, ElementProcessedHandler);
+        var dataToExport = new IntegrationAPI.GetDataRequest
+        {
+            Document = document,
+            ExportProfileName = settings.ProfileName,
+            AfterElementProcessed = ElementProcessedHandler,
+        }.GetData().Data;
         if (!dataToExport.Any())
         {
             ShowWarningMessage(null, Resources.NoElementsSelectedNotice, Resources.ExportCsvData);
@@ -230,7 +235,15 @@ internal class Command : IExternalCommand
         }
 
         // Write data back to Revit.
-        var elementsProcessed = document.WriteData(settings.ProfileName, importData, true, API.UnmappedFieldAction.Ignore, out _, ElementProcessedHandler);
+        var elementsProcessed = new IntegrationAPI.WriteDataRequest
+        {
+            Document = document,
+            ImportProfileName = settings.ProfileName,
+            Data = importData,
+            HonorSelectionCriteria = true,
+            UnmappedFieldAction = IntegrationAPI.UnmappedFieldAction.Ignore,
+            AfterElementProcessed = ElementProcessedHandler,
+        }.WriteData().UpdatedElementCount;
         ShowNoticeMessage(null, string.Format(Resources.XElementsProcessedNotice, elementsProcessed), Resources.ImportCompleted);
 
         return Result.Succeeded;
@@ -256,10 +269,10 @@ internal class Command : IExternalCommand
         }
     }
 
-    /// <summary> Implementation of <see cref="API.OnElementProcessed"/>. </summary>
+    /// <summary> Implementation of <see cref="IntegrationAPI.OnElementProcessed"/>. </summary>
     ///
     /// <remarks> This method does nothing, but it is included to demonstrate how to get incremental feedback. </remarks>
     ///
-    /// <inheritdoc cref="API.OnElementProcessed"/>
+    /// <inheritdoc cref="IntegrationAPI.OnElementProcessed"/>
     private static bool ElementProcessedHandler(int totalElements, int recordNumber, Element element, Dictionary<string, string> fieldData, HashSet<string> stopProcessingFields) => true;
 }

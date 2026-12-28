@@ -96,7 +96,7 @@ internal sealed partial class DataTableSourceDialog : System.Windows.Forms.Form
         dialog.Title = SerializeDataTableGroupBox.Text;
         if (dialog.ShowDialog(this) == DialogResult.OK)
         {
-            DataTableSource.SaveDataTableToFile(Document.GetTable(SerializeDataTableComboBox.Text, out _), dialog.FileName);
+            DataTableSource.SaveDataTableToFile(new ReportingAPI.GetTableRequest { Document = Document, Name = SerializeDataTableComboBox.Text }.GetTable().Table, dialog.FileName);
             ShowNoticeMessage(this, Resources.OperationCompleted, SerializeDataTableGroupBox.Text);
         }
     }

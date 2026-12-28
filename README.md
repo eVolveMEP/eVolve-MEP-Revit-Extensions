@@ -12,8 +12,8 @@ This _exact_ codebase ships with the eVolve Revit products so it serves as a rea
 # Project Details
 - Compatible with:
   - Revit 2024, 2025, 2026, 2027
-  - eVolve Electrical 10.0
-  - eVolve Mechanical 10.0
+  - eVolve Electrical 10.4
+  - eVolve Mechanical 10.4
 - Visual Studio 2026 format
 
 # Building and Running

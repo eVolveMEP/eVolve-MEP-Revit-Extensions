@@ -44,7 +44,7 @@ internal partial class ViewTableDialog : System.Windows.Forms.Form
                 UseWaitCursor = true;
                 System.Windows.Forms.Application.DoEvents();
 
-                TableDataGridView.DataSource = Document.GetTable(DataTableComboBox.Text, out _);
+                TableDataGridView.DataSource = new ReportingAPI.GetTableRequest { Document = Document, Name = DataTableComboBox.Text }.GetTable().Table;
             }
             catch (Exception ex)
             {

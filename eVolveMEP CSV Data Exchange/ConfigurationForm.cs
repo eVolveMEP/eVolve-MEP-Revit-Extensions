@@ -57,7 +57,11 @@ internal sealed partial class ConfigurationForm : System.Windows.Forms.Form
 
         // Add all available optional columns to the list for the user to select from.
         OptionalExportColumnsCheckedListBox.Items.Clear();
-        OptionalExportColumnsCheckedListBox.Items.AddRange(default(Command.OptionalExportColumns).GetPropertyValuesOfType<string>().ToArray());
+        OptionalExportColumnsCheckedListBox.Items.AddRange(typeof(Command.OptionalExportColumns)
+            .GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
+            .Select(property => (string)property.GetValue(null))
+            .OrderBy(value => value)
+            .ToArray());
 
         FormClosing += ConfigurationForm_FormClosing;
     }

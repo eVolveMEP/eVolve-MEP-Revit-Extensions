@@ -77,8 +77,15 @@ internal partial class CopyTableDialog : System.Windows.Forms.Form
             UseWaitCursor = true;
             System.Windows.Forms.Application.DoEvents();
 
-            var table = Document.GetTable(SourceDataTableComboBox.Text, out var metadata);
-            Document.SaveTable(DestinationDataTableComboBox.Text, null, ReadOnlyCheckBox.Checked, table, metadata);
+            var getTableResponse = new ReportingAPI.GetTableRequest { Document = Document, Name = SourceDataTableComboBox.Text }.GetTable();
+            new ReportingAPI.SaveTableRequest
+            {
+                Document = Document,
+                Name = DestinationDataTableComboBox.Text,
+                IsReadOnly = ReadOnlyCheckBox.Checked,
+                Data = getTableResponse.Table,
+                Metadata = getTableResponse.Metadata,
+            }.SaveTable();
 
             ShowNoticeMessage(this, Resources.OperationCompleted);
 

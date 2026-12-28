@@ -237,7 +237,7 @@ internal sealed partial class ToolsDialog : System.Windows.Forms.Form
         {
             try
             {
-                table = Document.GetTable(DataTableComboBox.Text, out _);
+                table = new ReportingAPI.GetTableRequest { Document = Document, Name = DataTableComboBox.Text }.GetTable().Table;
             }
             catch (KeyNotFoundException)
             {
@@ -283,7 +283,9 @@ internal sealed partial class ToolsDialog : System.Windows.Forms.Form
 
             var sourceColumnName = originalColumnName;
             var actionsPerformed = new List<string>();
-            var table = Document.GetTable(DataTableComboBox.Text, out var metadata).Copy();
+            var getTableResponse = new ReportingAPI.GetTableRequest { Document = Document, Name = DataTableComboBox.Text }.GetTable();
+            var metadata = getTableResponse.Metadata;
+            var table = getTableResponse.Table.Copy();
 
 
             #region Change Name
@@ -400,7 +402,13 @@ internal sealed partial class ToolsDialog : System.Windows.Forms.Form
 
             if (actionsPerformed.Any())
             {
-                Document.SaveTable(table.TableName, null, false, table, metadata);
+                new ReportingAPI.SaveTableRequest
+                {
+                    Document = Document,
+                    Name = table.TableName,
+                    Data = table,
+                    Metadata = metadata,
+                }.SaveTable();
 
                 DataTableChangedToolsHandler(ChangeColumnGroupBox, EventArgs.Empty);
 
@@ -432,9 +440,17 @@ internal sealed partial class ToolsDialog : System.Windows.Forms.Form
                 throw new Exception(string.Format(Resources.ValueMustBeProvided3Error, ExpressionColumnNameLabel.Text, ExpressionColumnDataTypeLabel.Text, ExpressionColumnExpressionGroupBox.Text));
             }
 
-            var table = Document.GetTable(DataTableComboBox.Text, out var metadata).Copy();
+            var getTableResponse = new ReportingAPI.GetTableRequest { Document = Document, Name = DataTableComboBox.Text }.GetTable();
+            var metadata = getTableResponse.Metadata;
+            var table = getTableResponse.Table.Copy();
             table.Columns.Add(ExpressionColumnNameTextBox.Text.Trim(), ColumnDataTypeLookup[ExpressionColumnDataTypeComboBox.Text], ExpressionColumnExpressionTextBox.Text.Trim());
-            Document.SaveTable(table.TableName, null, false, table, metadata);
+            new ReportingAPI.SaveTableRequest
+            {
+                Document = Document,
+                Name = table.TableName,
+                Data = table,
+                Metadata = metadata,
+            }.SaveTable();
 
             RefreshColumnInfo(table);
             ShowNoticeMessage(this, Resources.OperationCompleted, ExpressionColumnGroupBox.Text);
@@ -750,8 +766,14 @@ internal sealed partial class ToolsDialog : System.Windows.Forms.Form
             adapter.Fill(results);
 
             var tableName = DataTableComboBox.Text;
-            _ = Document.GetTable(tableName, out var metadata);
-            Document.SaveTable(tableName, null, false, results.Tables[0], metadata);
+            var metadata = new ReportingAPI.GetTableRequest { Document = Document, Name = tableName }.GetTable().Metadata;
+            new ReportingAPI.SaveTableRequest
+            {
+                Document = Document,
+                Name = tableName,
+                Data = results.Tables[0],
+                Metadata = metadata,
+            }.SaveTable();
 
             ShowNoticeMessage(this, Resources.OperationCompleted, SQLImportDataGroupBox.Text);
         }
@@ -774,7 +796,7 @@ internal sealed partial class ToolsDialog : System.Windows.Forms.Form
                 throw new Exception(string.Format(Resources.ValueMustBeProvided1Error, SQLExportTargetLabel.Text));
             }
 
-            var table = Document.GetTable(DataTableComboBox.Text, out _);
+            var table = new ReportingAPI.GetTableRequest { Document = Document, Name = DataTableComboBox.Text }.GetTable().Table;
             if (AddMappingDialog.GetMapping(this, GetDataTableColumnNames(table), GetSqlTableColumnNames(SQLExportTargetComboBox.Text)) is { } mapping)
             {
                 AddSqlFieldMappingEntry(mapping);
@@ -838,7 +860,7 @@ internal sealed partial class ToolsDialog : System.Windows.Forms.Form
                 throw new Exception(string.Format(Resources.ValueMustBeProvided1Error, SQLExportTargetLabel.Text));
             }
 
-            var table = Document.GetTable(DataTableComboBox.Text, out _);
+            var table = new ReportingAPI.GetTableRequest { Document = Document, Name = DataTableComboBox.Text }.GetTable().Table;
             var dataTableColumns = GetDataTableColumnNames(table);
             var sqlTableColumns = GetSqlTableColumnNames(SQLExportTargetComboBox.Text);
             var mappings = GetCurrentFieldMappings().ToArray();

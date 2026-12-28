@@ -4,15 +4,12 @@
 // This source code is licensed under the BSD-style license found in the
 // LICENSE file in the root directory of this source tree.
 
-// Global using directives
-
 extern alias eVolveProduct;
 global using eVolveProduct::eVolve.Core.Revit.General;
 global using eVolveProduct::eVolve.Core.Revit.Integration;
-global using IntegrationAPI = eVolveProduct::eVolve.Core.Revit.Integration.API;
-global using ProductInfoAPI = eVolveProduct::eVolve.Core.Revit.ProductInfo.API;
+global using eVolveProduct::eVolve.Core.Revit.ProductInfo;
 global using eVolveProduct::eVolve.Core.Revit.Reporting;
-global using ReportingAPI = eVolveProduct::eVolve.Core.Revit.Reporting.API;
+global using eVolveProduct::eVolve.Utilities;
 
 global using System;
 global using System.Collections.Generic;

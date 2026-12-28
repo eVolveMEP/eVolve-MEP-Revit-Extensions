@@ -39,7 +39,9 @@ internal partial class TabularSourceDialog : System.Windows.Forms.Form
     /// <param name="source"> Source object to fill the user input fields with. </param>
     /// <param name="fileFilter"> <inheritdoc cref="FileFilter" path="/summary"/></param>
     /// <param name="getFileData"> <inheritdoc cref="GetFileData" path="/summary"/></param>
-    public TabularSourceDialog(string dialogTitle, TabularSourceBase source, string fileFilter, Func<string, string, (Dictionary<string, int>, string[])> getFileData)
+    /// <param name="supportsSheets"> Indicates whether the source file type supports sheets (e.g. Excel). When
+    ///     <see langword="false"/> (e.g. CSV), the sheet selection controls are hidden. </param>
+    public TabularSourceDialog(string dialogTitle, TabularSourceBase source, string fileFilter, Func<string, string, (Dictionary<string, int>, string[])> getFileData, bool supportsSheets)
     {
         InitializeComponent();
 
@@ -52,6 +54,9 @@ internal partial class TabularSourceDialog : System.Windows.Forms.Form
         ExternalTableSourceBaseControl.SetData(source);
         FileTextBox.Text = source.FilePathConsumable;
         SheetComboBox.Text = source.SheetName;
+
+        SheetLabel.Visible = supportsSheets;
+        SheetComboBox.Visible = supportsSheets;
 
         NameColumn.DataPropertyName = nameof(TabularColumnInfo.Name);
         ExcludeColumn.DataPropertyName = nameof(TabularColumnInfo.Exclude);
@@ -69,7 +74,10 @@ internal partial class TabularSourceDialog : System.Windows.Forms.Form
         };
         FormClosing += TabularSourceDialog_FormClosing;
         FileTextBox.Validated += RefreshButton_Click;
-        SheetComboBox.Validated += RefreshButton_Click;
+        if (supportsSheets)
+        {
+            SheetComboBox.Validated += RefreshButton_Click;
+        }
     }
 
     /// <summary> Validates user input. </summary>
